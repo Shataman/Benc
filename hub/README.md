@@ -1,4 +1,4 @@
-# Productivity Hub
+# ProdHub
 
 A self-hosted portal that gathers your single-file HTML tools in one place, with logins and role-based access.
 
