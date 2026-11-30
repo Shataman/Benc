@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ 'Edit “' ~ tool.name ~ '”' if tool else 'Upload a tool' }}</h1>
+<form method="post" enctype="multipart/form-data" class="form panel">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>HTML file {% if tool %}<span class="muted small">(leave empty to keep the current file)</span>{% endif %}
+    <input type="file" name="file" accept=".html,.htm" {{ '' if tool else 'required' }}></label>
+  <label>Name <input name="name" value="{{ form.get('name', tool.name if tool else '') }}" maxlength="120" placeholder="Defaults to the file name"></label>
+  <label>Description <textarea name="description" rows="2" maxlength="500">{{ form.get('description', tool.description if tool else '') }}</textarea></label>
+  <label>Category <input name="category" value="{{ form.get('category', tool.category if tool else '') }}" maxlength="60" placeholder="e.g. QA, Reporting, Planning"></label>
+  <fieldset>
+    <legend>Who can see it</legend>
+    <div class="checks">
+    {% for r in roles if not r.is_admin %}
+      <label class="check"><input type="checkbox" name="roles" value="{{ r.id }}" {{ 'checked' if r.id in selected }}> {{ r.name }}{% if r.description %} <span class="muted small">— {{ r.description }}</span>{% endif %}</label>
+    {% endfor %}
+    </div>
+    <p class="muted small">Admins always see every tool. Anyone holding at least one checked role gets access.</p>
+  </fieldset>
+  <label class="check"><input type="checkbox" name="isolated" value="1" {{ 'checked' if (form.get('isolated') if form else (tool.isolated if tool else True)) }}>
+    Isolate this tool (recommended) <span class="muted small">— runs in a sandbox so it can't touch the hub or act as the viewer. Untick only if the tool needs localStorage/cookies and you trust its code.</span></label>
+  <div class="row">
+    <button class="btn btn-primary">{{ 'Save' if tool else 'Upload' }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('admin_tools') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Your account</h1>
+<p class="muted">Signed in as <strong>{{ user.username }}</strong>.
+Roles: {% for r in my_roles %}<span class="chip {{ 'chip-admin' if r.is_admin }}">{{ r.name }}</span>{% else %}<em>none</em>{% endfor %}</p>
+<form method="post" class="form panel narrow">
+  <h2>Change password</h2>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Current password <input type="password" name="current" autocomplete="current-password" required></label>
+  <label>New password <input type="password" name="new" minlength="8" autocomplete="new-password" required></label>
+  <label>Confirm new password <input type="password" name="confirm" minlength="8" autocomplete="new-password" required></label>
+  <button class="btn btn-primary">Change password</button>
+</form>
+{% endblock %}

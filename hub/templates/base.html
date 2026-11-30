@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Productivity Hub{% endblock %}</title>
+<link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% if user %}
+<header class="topbar">
+  <a class="logo" href="{{ url_for('index') }}" aria-label="Productivity Hub home"><span class="logo-a">Productivity</span><span class="logo-b">Hub</span></a>
+  <nav class="nav">
+    <a href="{{ url_for('index') }}" class="{{ 'on' if request.endpoint == 'index' }}">Tools</a>
+    {% if is_admin %}
+    <a href="{{ url_for('admin_tools') }}" class="{{ 'on' if request.endpoint in ('admin_tools','admin_tool_form') }}">Manage tools</a>
+    <a href="{{ url_for('admin_users') }}" class="{{ 'on' if request.endpoint in ('admin_users','admin_user_form') }}">Users</a>
+    <a href="{{ url_for('admin_roles') }}" class="{{ 'on' if request.endpoint == 'admin_roles' }}">Roles</a>
+    {% endif %}
+  </nav>
+  <div class="me">
+    <a href="{{ url_for('account') }}" class="me-name" title="Account">{{ user.display_name or user.username }}</a>
+    {% for r in my_roles %}<span class="chip {{ 'chip-admin' if r.is_admin }}">{{ r.name }}</span>{% endfor %}
+    <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-ghost btn-sm">Log out</button></form>
+  </div>
+</header>
+{% endif %}
+<main class="{% block main_class %}wrap{% endblock %}">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% if msgs %}<div class="flashes">{% for cat, m in msgs %}<div class="flash flash-{{ cat }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

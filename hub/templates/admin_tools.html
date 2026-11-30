@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="toolbar">
+  <h1>Manage tools <span class="count">{{ tools|length }}</span></h1>
+  <a class="btn btn-primary" href="{{ url_for('admin_tool_form') }}">+ Upload tool</a>
+</div>
+{% if tools %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Tool</th><th>Category</th><th>Visible to</th><th>Isolated</th><th>Updated</th><th></th></tr></thead>
+  <tbody>
+  {% for t in tools %}
+  <tr>
+    <td><a href="{{ url_for('tool_page', tool_id=t.id) }}"><strong>{{ t.name }}</strong></a>{% if t.description %}<div class="muted small">{{ t.description }}</div>{% endif %}</td>
+    <td>{{ t.category or '—' }}</td>
+    <td>{% for r in tool_roles[t.id] %}<span class="chip">{{ r.name }}</span>{% else %}<span class="chip chip-warn">admins only</span>{% endfor %}</td>
+    <td>{{ 'Yes' if t.isolated else 'No' }}</td>
+    <td class="small muted">{{ t.updated_at[:16] }}</td>
+    <td class="actions">
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_tool_form', tool_id=t.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('admin_tool_delete', tool_id=t.id) }}" onsubmit="return confirm('Remove “{{ t.name|e }}”? Its file is deleted too.')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-danger btn-sm">Remove</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<div class="empty">No tools yet. Upload an HTML file to get started.</div>
+{% endif %}
+{% endblock %}

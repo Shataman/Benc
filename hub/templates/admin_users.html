@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="toolbar">
+  <h1>Users <span class="count">{{ users|length }}</span></h1>
+  <a class="btn btn-primary" href="{{ url_for('admin_user_form') }}">+ Add user</a>
+</div>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Username</th><th>Name</th><th>Roles</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for u in users %}
+  <tr>
+    <td><strong>{{ u.username }}</strong></td>
+    <td>{{ u.display_name or '—' }}</td>
+    <td>{% for r in user_roles[u.id] %}<span class="chip {{ 'chip-admin' if r.is_admin }}">{{ r.name }}</span>{% else %}<span class="chip chip-warn">no roles</span>{% endfor %}</td>
+    <td>{{ 'Active' if u.active else 'Disabled' }}</td>
+    <td class="actions">
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_user_form', user_id=u.id) }}">Edit</a>
+      {% if u.id != user.id %}
+      <form method="post" action="{{ url_for('admin_user_delete', user_id=u.id) }}" onsubmit="return confirm('Delete user {{ u.username|e }}?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-danger btn-sm">Delete</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

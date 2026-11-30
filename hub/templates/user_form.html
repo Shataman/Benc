@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ 'Edit ' ~ target.username if target else 'Add user' }}</h1>
+<form method="post" class="form panel">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Username <input name="username" value="{{ form.get('username', target.username if target else '') }}" required pattern="[A-Za-z0-9._@\-]{2,64}" autocomplete="off"></label>
+  <label>Display name <input name="display_name" value="{{ form.get('display_name', target.display_name if target else '') }}" maxlength="80"></label>
+  <label>{{ 'New password' if target else 'Password' }} {% if target %}<span class="muted small">(leave empty to keep)</span>{% endif %}
+    <input type="password" name="password" minlength="8" autocomplete="new-password" {{ '' if target else 'required' }}></label>
+  <fieldset>
+    <legend>Roles</legend>
+    <div class="checks">
+    {% for r in roles %}
+      <label class="check"><input type="checkbox" name="roles" value="{{ r.id }}" {{ 'checked' if r.id in selected }}> {{ r.name }}{% if r.description %} <span class="muted small">— {{ r.description }}</span>{% endif %}</label>
+    {% endfor %}
+    </div>
+  </fieldset>
+  <label class="check"><input type="checkbox" name="active" value="1" {{ 'checked' if (form.get('active') if form else (target.active if target else True)) }}> Active <span class="muted small">— disabled users can't log in</span></label>
+  <div class="row">
+    <button class="btn btn-primary">Save</button>
+    <a class="btn btn-ghost" href="{{ url_for('admin_users') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

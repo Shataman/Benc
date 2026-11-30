@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Roles</h1>
+<p class="muted">A user sees a tool if they hold any role the tool is shared with. Admin roles see everything.</p>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Role</th><th>Description</th><th>Users</th><th>Tools</th><th></th></tr></thead>
+  <tbody>
+  {% for r in roles %}
+  <tr>
+    <td><span class="chip {{ 'chip-admin' if r.is_admin }}">{{ r.name }}</span></td>
+    <td>{{ r.description or '—' }}</td>
+    <td>{{ counts[r.id][0] }}</td>
+    <td>{{ 'all' if r.is_admin else counts[r.id][1] }}</td>
+    <td class="actions">
+      {% if not r.is_admin %}
+      <form method="post" action="{{ url_for('admin_role_delete', role_id=r.id) }}" onsubmit="return confirm('Delete role {{ r.name|e }}? Users and tools lose this role.')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-danger btn-sm">Delete</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+<form method="post" class="form panel narrow">
+  <h2>Add a role</h2>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Name <input name="name" required maxlength="40" placeholder="e.g. designer"></label>
+  <label>Description <input name="description" maxlength="120"></label>
+  <button class="btn btn-primary">Add role</button>
+</form>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ tool.name }} · Productivity Hub{% endblock %}
+{% block body_class %}tool-page{% endblock %}
+{% block main_class %}tool-main{% endblock %}
+{% block content %}
+<div class="tool-bar">
+  <a href="{{ url_for('index') }}" class="btn btn-ghost btn-sm">← All tools</a>
+  <strong class="tool-name">{{ tool.name }}</strong>
+  {% if tool.category %}<span class="chip">{{ tool.category }}</span>{% endif %}
+  <span class="spacer"></span>
+  {% if is_admin %}<a class="btn btn-ghost btn-sm" href="{{ url_for('admin_tool_form', tool_id=tool.id) }}">Edit</a>{% endif %}
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('tool_raw', tool_id=tool.id) }}" target="_blank" rel="noopener">Open in new tab ↗</a>
+</div>
+<iframe class="tool-frame" src="{{ url_for('tool_raw', tool_id=tool.id) }}" title="{{ tool.name }}"
+  {% if tool.isolated %}sandbox="{{ sandbox }}"{% endif %}></iframe>
+{% endblock %}

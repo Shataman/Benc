@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="toolbar">
+  <h1>{% if is_admin %}All tools{% else %}Your tools{% endif %} <span class="count">{{ tools|length }}</span></h1>
+  <input id="q" class="search" type="search" placeholder="Search tools…" aria-label="Search tools">
+</div>
+{% if categories %}
+<div class="cats" role="tablist">
+  <button class="cat on" data-cat="">All</button>
+  {% for c in categories %}<button class="cat" data-cat="{{ c }}">{{ c }}</button>{% endfor %}
+</div>
+{% endif %}
+{% if tools %}
+<div class="grid" id="grid">
+  {% for t in tools %}
+  <a class="card" href="{{ url_for('tool_page', tool_id=t.id) }}" data-cat="{{ t.category }}" data-text="{{ (t.name ~ ' ' ~ t.description ~ ' ' ~ t.category)|lower }}">
+    <div class="thumb" style="--h: {{ (t.id * 47) % 360 }}">
+      <span class="thumb-letter">{{ t.name[:1]|upper }}</span>
+      {% if t.category %}<span class="badge">{{ t.category }}</span>{% endif %}
+    </div>
+    <div class="card-body">
+      <div class="card-title">{{ t.name }}</div>
+      {% if t.description %}<div class="card-desc">{{ t.description }}</div>{% endif %}
+      {% if is_admin %}
+      <div class="card-roles">
+        {% for r in tool_roles[t.id] %}<span class="chip">{{ r.name }}</span>{% else %}<span class="chip chip-warn">admins only</span>{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </a>
+  {% endfor %}
+</div>
+<p id="none" class="empty" hidden>No tools match.</p>
+{% else %}
+<div class="empty">
+  {% if is_admin %}No tools yet. <a href="{{ url_for('admin_tool_form') }}">Upload your first one →</a>
+  {% else %}No tools have been shared with your role yet. Ask an admin.{% endif %}
+</div>
+{% endif %}
+<script>
+(function () {
+  var q = document.getElementById('q'), cat = '', cards = document.querySelectorAll('.card'), none = document.getElementById('none');
+  function apply() {
+    var term = (q.value || '').toLowerCase().trim(), shown = 0;
+    cards.forEach(function (c) {
+      var ok = (!cat || c.dataset.cat === cat) && (!term || c.dataset.text.indexOf(term) !== -1);
+      c.hidden = !ok; if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+  q && q.addEventListener('input', apply);
+  document.querySelectorAll('.cat').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.cat').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on'); cat = b.dataset.cat; apply();
+    });
+  });
+})();
+</script>
+{% endblock %}
